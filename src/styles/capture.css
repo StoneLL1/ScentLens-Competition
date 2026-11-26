@@ -102,10 +102,16 @@
 .analysis-profile, .dimension-section { margin: 18px var(--gutter) 0; }
 .analysis-kicker { font-family: 'Inter Variable', 'Noto Sans SC Variable', sans-serif; font-size: .625rem; line-height: 1.4; color: #6c6277; margin-bottom: 9px; }
 .analysis-profile h2, .dimension-section h2 { font-size: 1.375rem; line-height: 1.28; font-weight: 700; margin-bottom: 6px; }
-.analysis-profile > p:not(.analysis-kicker), .dimension-section > p:not(.analysis-kicker) { font-size: .6875rem; line-height: 1.45; color: #6b607a; }
+.analysis-caption, .dimension-section > p:not(.analysis-kicker) { font-size: .6875rem; line-height: 1.45; color: #6b607a; }
+.scent-profile-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.scent-profile-heading h2 { margin: 0; }
+.scent-profile-heading button { display: grid; place-items: center; flex: 0 0 44px; min-height: 44px; margin-block: -8px; border-radius: 50%; color: var(--color-analysis-label); }
+.scent-scale-note { margin-top: 8px; font-size: .8125rem; line-height: 1.65; color: var(--color-analysis-label); }
 .profile-host { margin: 10px auto 0; max-width: 330px; }
 .profile-host .scent-profile { --sp-bg: transparent; padding: 0; background: none; }
-.profile-host .sp-stage { background: none; }
+.profile-host .sp-stage { background: none; display: flex; align-items: flex-end; justify-content: center; }
+.profile-host .sp-tooltip { position: static; transform: translateY(100%); max-width: 100%; white-space: normal; }
+.profile-host .sp-hit:active { transform: translate(-50%, -50%); }
 .profile-host .sp-values { display: none; }
 .dimension-section { margin-top: 44px; }
 .dimension-rows { margin: 20px 0 0; }

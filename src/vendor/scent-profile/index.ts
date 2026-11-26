@@ -37,6 +37,8 @@ import { DEMO_DATA } from "./data/presets";
 import { SCENT_KEYS, type ConnectionEvent, type ProfileHandle, type ProfileSnapshot, type UpdateMode } from "./types";
 
 export interface CreateScentProfileOptions {
+  /** Visual scale for cloud geometry, material and markers. Measurement readouts stay on 0–100. */
+  radiusScale?: "linear" | "sqrt";
   /** Lemon 的屏幕角度（度），默认 -45（右上）。 */
   startAngleDeg?: number;
   /**
@@ -173,6 +175,7 @@ export function createScentProfile(
   // ── 精确读数 ──
   const tooltipId = `sp-tooltip-${Math.random().toString(36).slice(2, 9)}`;
   let lastDisplayed: number[] | null = null;
+  let plottedScores: number[] | null = null;
   let frameIndex = 0;
   const readout = createReadout(stage, hitLayer, geo, config.startAngleDeg, tooltipId, {
     onSelect(key) {
@@ -212,11 +215,16 @@ export function createScentProfile(
    */
   function paintCurrentFrame(): void {
     displaySync?.checkDevicePixelRatio();
-    if (lastDisplayed === null) {
+    plottedScores = options?.radiusScale === "sqrt" && lastDisplayed
+      ? lastDisplayed.map(score => 100 * Math.sqrt(score / 100))
+      : lastDisplayed;
+    if (plottedScores === null) {
       renderer.clear();
     } else {
-      renderer.render(lastDisplayed, renderView);
+      renderer.render(plottedScores, renderView);
     }
+    if (renderView === "contour") svgLayers.updateDebugContour(plottedScores);
+    refreshPreciseMarker();
   }
 
   // ── 显示值动画控制器（rAF 驱动；隐藏标签页自动停发帧） ──
@@ -240,10 +248,6 @@ export function createScentProfile(
         paintCurrentFrame();
         quality.noteRender(performance.now() - startedAt);
       }
-      if (renderView === "contour") {
-        svgLayers.updateDebugContour(displayed ?? null);
-      }
-      refreshPreciseMarker();
     },
     onAnimatingChange(updating) {
       readout.setUpdating(updating);
@@ -258,7 +262,7 @@ export function createScentProfile(
       return;
     }
     const index = SCENT_KEYS.indexOf(key as (typeof SCENT_KEYS)[number]);
-    svgLayers.updatePreciseMarker(key, lastDisplayed ? lastDisplayed[index] : null);
+    svgLayers.updatePreciseMarker(key, plottedScores ? plottedScores[index] : null);
   }
 
   // ── 数据状态机 ──
@@ -462,7 +466,6 @@ export function createScentProfile(
         renderView = view;
         if (view !== "contour") svgLayers.updateDebugContour(null);
         paintCurrentFrame();
-        if (view === "contour") svgLayers.updateDebugContour(lastDisplayed ?? null);
       },
       settleToLatest() {
         assertAlive();

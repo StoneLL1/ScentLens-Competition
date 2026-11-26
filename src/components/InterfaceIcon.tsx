@@ -9,6 +9,7 @@ const paths = {
   versions: 'm3 7 7-4 7 4-7 4-7-4Zm0 4 7 4 7-4M3 15l7 4 7-4',
   bookmark: 'M5 3h10v14l-5-3-5 3V3Z',
   check: 'm4 10 4 4 8-8',
+  info: 'M17.5 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM10 9v4m0-6.5v.1',
 } as const
 
 export function InterfaceIcon({ name, ...props }: SVGProps<SVGSVGElement> & { name: keyof typeof paths }) {

@@ -11,6 +11,39 @@ async function start(page: Page) {
   await page.waitForURL('**/result/*')
 }
 
+test('the scent cloud uses a fixed square-root radius and reports the measured score', async ({ page }) => {
+  await start(page)
+  await page.getByRole('button', { name: /上滑查看八维/ }).click()
+  const scale = page.getByRole('button', { name: '图谱刻度说明' })
+  await scale.click()
+  await expect(page.getByText(/五圈从内到外分别为 4、16、36、64、100 分/)).toBeVisible()
+  await scale.click()
+  await page.getByRole('button', { name: 'Rose confidence reading' }).click()
+  await expect(page.getByRole('tooltip')).toContainText('21 / 100')
+  const roseRow = page.locator('.dimension-row').filter({ hasText: '玫瑰' })
+  await expect(roseRow.locator('dd')).toHaveText('21')
+  expect(await roseRow.locator('i').evaluate(bar => bar.style.width)).toBe('21%')
+  const plot = await page.locator('.profile-host').evaluate(host => {
+    const axis = host.querySelector<SVGLineElement>('line[data-scent-key="rose"]')!
+    const marker = host.querySelector<SVGCircleElement>('.sp-precise-marker')!
+    const radius = axis.x2.baseVal.value - axis.x1.baseVal.value
+    const canvas = host.querySelector<HTMLCanvasElement>('.sp-body-canvas')!
+    const pixelScale = canvas.width / axis.ownerSVGElement!.viewBox.baseVal.width
+    // One third lies outside the old 21% cloud and inside the new 46% cloud.
+    const x = (axis.x1.baseVal.value + radius / 3) * pixelScale
+    const y = axis.y1.baseVal.value * pixelScale
+    return {
+      fraction: (marker.cx.baseVal.value - axis.x1.baseVal.value) / radius,
+      alpha: canvas.getContext('2d')!.getImageData(x, y, 1, 1).data[3],
+    }
+  })
+  expect(plot.fraction).toBeCloseTo(Math.sqrt(.21), 4)
+  expect(plot.alpha).toBeGreaterThan(0)
+  const stage = await page.locator('.sp-stage').boundingBox()
+  const tooltip = await page.getByRole('tooltip').boundingBox()
+  expect(tooltip!.y).toBeGreaterThanOrEqual(stage!.y + stage!.height - 1)
+})
+
 test('bundled fixture saves, archives, and reloads without model calls or test controls', async ({ page }, info) => {
   const apiCalls: string[] = [], errors: string[] = []
   page.on('pageerror', e => errors.push(e.message))

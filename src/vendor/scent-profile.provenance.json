@@ -53,7 +53,13 @@
     },
     {
       "path": "index.ts",
-      "sha256": "1dddc70eb957684b21ceb309e2b47ec755d2758b45424be86b50225bebdbf67a"
+      "sha256": "1dddc70eb957684b21ceb309e2b47ec755d2758b45424be86b50225bebdbf67a",
+      "adaptation": {
+        "date": "2026-11-26",
+        "sha256": "fb7e54e6ff882a9d06964b3bf01c7ef3640322b374ec40e9bdfed3812db2b67c",
+        "reason": "Use an optional fixed square-root scale for cloud rendering, contours and markers while preserving measured scores and the default linear scale.",
+        "validation": "tests/fixture/bundled.spec.ts"
+      }
     },
     {
       "path": "motion/controller.ts",
